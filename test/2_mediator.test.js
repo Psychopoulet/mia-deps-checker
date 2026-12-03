@@ -15,7 +15,6 @@
     const DIST_DIR = join(__dirname, "..", "public", "dist");
     const BUNDLE_FILE = join(DIST_DIR, "bundle.min.js");
     const MAP_FILE = join(DIST_DIR, "bundle.min.js.map");
-    const MAX_TIMEOUT = 10000;
 
     const repositories = {
         "impl": function impl () {
@@ -38,33 +37,17 @@
         }
     };
 
-function mockDefault (relativePath, fn) {
-
-    const absPath = require.resolve(join(__dirname, "..", "lib", "src", relativePath));
-
-    require.cache[absPath] = {
-        "exports": {
-            "__esModule": true,
-            "default": fn
-        },
-        "filename": absPath,
-        "id": absPath,
-        "loaded": true
-    };
-
-}
-
-mockDefault("utils/getRepositoriesByUser.ts", (user) => {
-    return repositories.impl(user);
-});
-
-mockDefault("utils/analyzePackageNodeEngine.ts", (packageUrl) => {
-    return nodeEngine.impl(packageUrl);
-});
-
-mockDefault("utils/analyzePackageDependencies.ts", (packageUrl) => {
-    return dependencies.impl(packageUrl);
-});
+globalThis.__depsMocks = {
+    "analyzePackageDependencies": (packageUrl) => {
+        return dependencies.impl(packageUrl);
+    },
+    "analyzePackageNodeEngine": (packageUrl) => {
+        return nodeEngine.impl(packageUrl);
+    },
+    "getRepositoriesByUser": (user) => {
+        return repositories.impl(user);
+    }
+};
 
     // locals
     const Mediator = require("../lib/src/Mediator.ts").default;
@@ -158,7 +141,7 @@ describe("mediator", () => {
 
         });
 
-    }).timeout(MAX_TIMEOUT);
+    });
 
     it("should replace plugin placeholders in front index", () => {
 
@@ -169,7 +152,7 @@ describe("mediator", () => {
 
         });
 
-    }).timeout(MAX_TIMEOUT);
+    });
 
     it("should replace plugin placeholders in front app", () => {
 
@@ -179,7 +162,7 @@ describe("mediator", () => {
 
         });
 
-    }).timeout(MAX_TIMEOUT);
+    });
 
     it("should return front app sourcemap", () => {
 
@@ -189,7 +172,7 @@ describe("mediator", () => {
 
         });
 
-    }).timeout(MAX_TIMEOUT);
+    });
 
     it("should return users from db file", () => {
 
@@ -203,7 +186,7 @@ describe("mediator", () => {
 
         });
 
-    }).timeout(MAX_TIMEOUT);
+    });
 
     it("should add a user and emit added-user", () => {
 
@@ -229,7 +212,7 @@ describe("mediator", () => {
 
         });
 
-    }).timeout(MAX_TIMEOUT);
+    });
 
     it("should reject adding an existing user", () => {
 
@@ -247,7 +230,7 @@ describe("mediator", () => {
 
         });
 
-    }).timeout(MAX_TIMEOUT);
+    });
 
     it("should delete a user and emit deleted-user", () => {
 
@@ -279,7 +262,7 @@ describe("mediator", () => {
 
         });
 
-    }).timeout(MAX_TIMEOUT);
+    });
 
     it("should reject deleting an unknown user", () => {
 
@@ -291,7 +274,7 @@ describe("mediator", () => {
 
         }, NotFoundError);
 
-    }).timeout(MAX_TIMEOUT);
+    });
 
     it("should map and filter repositories", () => {
 
@@ -362,7 +345,7 @@ describe("mediator", () => {
 
         });
 
-    }).timeout(MAX_TIMEOUT);
+    });
 
     it("should analyze package node engine", () => {
 
@@ -391,7 +374,7 @@ describe("mediator", () => {
 
         });
 
-    }).timeout(MAX_TIMEOUT);
+    });
 
     it("should analyze package dependencies", () => {
 
@@ -426,6 +409,6 @@ describe("mediator", () => {
 
         });
 
-    }).timeout(MAX_TIMEOUT);
+    });
 
 });
