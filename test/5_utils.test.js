@@ -20,20 +20,15 @@
 
     const originalGet = https.get;
 
-    function installFake (name, fn) {
-
-        const filename = require.resolve(name);
-
-        delete require.cache[filename];
-
-        require.cache[filename] = {
-            "exports": fn,
-            "filename": filename,
-            "id": filename,
-            "loaded": true
-        };
-
-    }
+    globalThis.__depsMocks = {};
+    globalThis.__depsChecker = {
+        "engine": (packageContent) => {
+            return checkers.engine(packageContent);
+        },
+        "versions": (packageContent, options) => {
+            return checkers.versions(packageContent, options);
+        }
+    };
 
     function queue (response) {
 
@@ -70,14 +65,6 @@
         return res;
 
     };
-
-    installFake("check-node-engine", (packageContent) => {
-        return checkers.engine(packageContent);
-    });
-
-    installFake("check-version-modules", (packageContent, options) => {
-        return checkers.versions(packageContent, options);
-    });
 
     const packageByUrlFile = require.resolve(join(__dirname, "..", "lib", "src", "utils", "getPackageByUrl.ts"));
     const repositoriesFile = require.resolve(join(__dirname, "..", "lib", "src", "utils", "getRepositoriesByUser.ts"));
