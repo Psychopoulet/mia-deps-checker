@@ -308,7 +308,7 @@ describe("dependency analysis", () => {
 
 describe("node engine analysis", () => {
 
-    after(() => {
+    afterAll(() => {
         https.get = originalGet;
     });
 

@@ -5,7 +5,7 @@
     const { resolve } = require("node:path");
 
     // externals
-    const { afterAll, beforeAll, mock } = require("bun:test");
+    const { mock } = require("bun:test");
 
 // private
 
@@ -97,18 +97,6 @@
     }
 
 // module
-
-if ("undefined" === typeof globalThis.before) {
-
-    globalThis.before = beforeAll;
-
-}
-
-if ("undefined" === typeof globalThis.after) {
-
-    globalThis.after = afterAll;
-
-}
 
 // Named imports in lib/src keep the function they linked. Assignment in a test must update that function.
 _delegate(https, "get");
